@@ -1,0 +1,13 @@
+dist/
+*.zip
+cef.log
+cef_cache_*/
+fluidtetris_best.txt
+fluidtetris_opt.txt
+evidence/
+__pycache__/
+build_v21/
+tools/prof/
+build_web/
+src/web/WgslSources.inc
+build_rel/

@@ -1,0 +1,2 @@
+# bag 順の調査: 無操作で自然落下させ、metric lock の type 列を読む
+2400 ESC

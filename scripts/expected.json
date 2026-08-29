@@ -1,0 +1,26 @@
+{
+  "smoke": {
+    "frames": "540",
+    "score": "0",
+    "pieces": "4",
+    "yaruki": "80",
+    "particles": "2304",
+    "state": "playing"
+  },
+  "mech": {
+    "frames": "520",
+    "score": "0",
+    "pieces": "3",
+    "yaruki": "80",
+    "particles": "1728",
+    "state": "playing"
+  },
+  "demo": {
+    "frames": "5400",
+    "score": "233525",
+    "pieces": "120",
+    "yaruki": "78",
+    "particles": "3312",
+    "state": "playing"
+  }
+}

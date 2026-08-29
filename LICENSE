@@ -1,0 +1,47 @@
+FLUID DROP License (Source-Available)
+Copyright (c) 2026 Yuya Kawamura (mogmog-0110)
+
+日本語の要約（正式な効力は下の英文条項が持ちます）:
+  - 本ゲームを遊ぶこと、ソースコードを読むことは自由です。
+  - 本ゲーム（コード・アセット）の改変・フォーク・再配布・再販は許可して
+    いません。必要な場合は著作権者に連絡してください。
+  - 同梱の第三者コンポーネント（PB-MPM / CEF / SDL2 / フォント等。
+    THIRD_PARTY_NOTICES.md を参照）は、各自のライセンス（BSD / MIT / OFL 等）
+    に従います。本ライセンスはそれらを制限・変更しません。
+
+----------------------------------------------------------------------
+
+This license governs use of the original source code and assets of
+FLUID DROP (the "Game") authored by the copyright holder. Third-party
+components bundled with the Game (see THIRD_PARTY_NOTICES.md) are licensed
+separately under their own terms; nothing in this license restricts,
+alters, or overrides those terms.
+
+1. Grant.
+   You are granted a non-exclusive, worldwide, royalty-free license to:
+   (a) download, run, and play the Game for personal use; and
+   (b) view and read the source code of the Game.
+
+2. Restrictions.
+   Except as expressly permitted in Section 1, you may NOT:
+   (a) modify, adapt, translate, or create derivative works of the Game;
+   (b) redistribute, republish, mirror, sublicense, sell, rent, or
+       otherwise make the Game (or any part of its code or assets)
+       available to third parties — whether modified or unmodified;
+   (c) remove or alter any copyright, license, or attribution notices.
+
+   Requests for modification, fork, or redistribution rights may be sent
+   to the copyright holder, who may grant them in writing.
+
+3. Reservation of rights.
+   All rights not expressly granted herein are reserved by the copyright
+   holder.
+
+4. No warranty.
+   THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+   GAME OR THE USE OR OTHER DEALINGS IN THE GAME.

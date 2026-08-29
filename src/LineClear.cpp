@@ -59,7 +59,7 @@ void scanParticles(const ClearIo& io, OccupancyMaps& m, int n, int& enabledCount
 		const std::size_t ci = static_cast<std::size_t>(cy2) * kGridX + cx2;
 		++m.occCnt[ci];
 		m.rowAgit[static_cast<std::size_t>(cy2)] += std::abs(q.dx) + std::abs(q.dy);
-		// 系統 0-3 = ミノ種 % 4 の 4 色 / 4 = 灰（pad=7。再結晶の大地）
+		// 系統 0-3 = ミノ種 % 4 の 4 色 / 4 = 灰（pad=7。再結晶で固まったブロック）
 		const int kind =
 			(q.pad >= 6.5f) ? 4 : (static_cast<int>(q.pad) & 3);
 		auto& cc8 = m.colCnt[ci * 5 + kind];
@@ -164,11 +164,11 @@ std::uint32_t emitCrystalParticles(GameState& gs, const ClearIo& io, const Occup
 						p.lambda = 1.0f;
 						p.logJp = 1.0f;
 						p.enabled = 1.0f;
-						p.pad = 7.0f; // 灰（種別 0-6 の外 = 半額の大地）
+						p.pad = 7.0f; // 灰（種別 0-6 の外 = 半額）
 						io.partUpPtr[w++] = p;
 					}
 					gs.frozenOcc[ci] = 1;
-					gs.terrainOcc[ci] = 1; // 大地 = そのままでは消えない
+					gs.terrainOcc[ci] = 1; // 固まったブロック = そのままでは消えない
 					if (gs.glowCells.size() < 4000)
 					{
 						gs.glowCells.push_back(static_cast<std::uint32_t>(ci));
@@ -550,7 +550,7 @@ void clearJellyLines(GameState& gs, const ClearIo& io, OccupancyMaps& m, int cyc
 // 色そろえ消去（砂テトリス式）: 柔らかいゼリー帯以降（cyc ≥3000）。
 // 同色のセルが連結して左右の壁を橋渡ししたら、その色の連結成分が
 // 消える（水 <20% は cellMat 側で消去なしに落ちる）。
-// 灰（一度溶けた大地）は色そろえの対象外 — 消す手段はライン崩落のみ
+// 灰（一度溶けて固まったもの）は色そろえの対象外 — 消す手段はライン崩落のみ
 // セルの色 = そのセル内で最も多い系統。灰が優勢なセルは連結に参加させない
 // （壁役の分断帯として働かせる）
 void buildCellColors(OccupancyMaps& m)

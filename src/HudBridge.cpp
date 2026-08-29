@@ -76,8 +76,8 @@ std::string hudScript(const GameState& gs)
 		       : (gs.tutFrames < 720)  ? 1  // カチカチ＝普通のテトリス
 		       : (gs.tutFrames < 1320) ? 2  // ゼリー（硬・柔をまとめて 1 枚）
 		       : (gs.tutFrames < 1800) ? 3  // 液体
-		       : (gs.tutFrames < 2280) ? 4  // ひえて大地になる
-		       : (gs.tutFrames < 2820) ? 5  // 大地の上でテトリス（下の大地も崩れる）
+		       : (gs.tutFrames < 2280) ? 4  // ひえて固まったブロックになる
+		       : (gs.tutFrames < 2820) ? 5  // 固まったブロックの上でテトリス（下も崩れる）
 		       : 6;                       // しめ（波を読んで連鎖をねらう）
 	}
 	// パッド表記: XInput が見えるなら Xbox 系（XInput は MS 系しか拾わない）、

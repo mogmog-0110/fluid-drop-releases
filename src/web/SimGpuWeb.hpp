@@ -39,7 +39,13 @@ public:
 
 	/// 直近に読めた読み戻し。まだ 1 度も届いていなければ nullptr。
 	const std::int32_t* gridData() const { return m_gridReady ? m_gridCpu : nullptr; }
-	const CpuParticle* particleData() const { return m_partReady ? m_partCpu : nullptr; }
+	/// 粒子の読み戻し。GPU が持つ数より少ない分しか手元に無い間は nullptr を返す。
+	/// 消去はこの配列を正としてバッファを全書き換えするので、欠けたまま渡すと
+	/// 欠けた粒子が永久に消え、占有帳簿だけが残る（当たり判定だけの見えない塊）
+	const CpuParticle* particleData() const
+	{
+		return (m_partReady && m_partValid >= m_particleCount) ? m_partCpu : nullptr;
+	}
 	int particleCount() const { return m_particleCount; }
 
 	void fillSimConstants(float mx, float my, float mvx, float mvy, const GameState& gs);
@@ -130,6 +136,7 @@ private:
 	bool m_gridReady = false;
 	bool m_partReady = false;
 	int m_particleCount = 0;
+	int m_partValid = 0;      // m_partCpu に実際に入っている粒子数
 
 	// ── 描画資源 ──
 	wgpu::Texture m_accumTex, m_matTex;

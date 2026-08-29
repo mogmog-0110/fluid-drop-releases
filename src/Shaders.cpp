@@ -841,7 +841,7 @@ float3 matColor(float m)
 float3 pieceColor(uint t) // ミノ種 % 4 → 4 色（色そろえ消去が成立する色数に圧縮）
 {
     // 白地に置くので、元のパステルより明度を落として彩度を上げてある
-    if (t >= 7u) { return float3(0.46, 0.49, 0.55); } // 7 = 鉄（再結晶の大地）
+    if (t >= 7u) { return float3(0.46, 0.49, 0.55); } // 7 = 灰（再結晶で固まったブロック）
     t = t & 3u;
     if (t == 0u) { return float3(0.16, 0.60, 0.82); } // ソーダ
     if (t == 1u) { return float3(0.93, 0.66, 0.14); } // レモン
@@ -935,7 +935,7 @@ cbuffer RC : register(b0) { float2 gridSizeF; float radiusCells; float maskF; fl
 struct VSOut { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 col : COLOR0; float2 mf : TEXCOORD1; };
 float3 pieceColor(uint t)
 {
-    if (t >= 7u) { return float3(0.46, 0.49, 0.55); } // 7 = 鉄（再結晶の大地）
+    if (t >= 7u) { return float3(0.46, 0.49, 0.55); } // 7 = 灰（再結晶で固まったブロック）
     t = t & 3u;
     if (t == 0u) { return float3(0.16, 0.60, 0.82); }
     if (t == 1u) { return float3(0.93, 0.66, 0.14); }
@@ -1123,7 +1123,7 @@ float4 PSMain(PSIn i) : SV_TARGET
             float shimmer = pow(saturate(ndh + ripple * 0.06), 32.0) * 0.09;
             shaded += (sparkle + shimmer) * waterF;
         }
-        if (palIdx == 4 && a.a >= 0.88) // 鉄の大地: 金属質（市松 + 斜めの筋 + ヘアライン光沢）
+        if (palIdx == 4 && a.a >= 0.88) // 灰のブロック: 金属質（市松 + 斜めの筋 + ヘアライン光沢）
         {
             float2 bid = floor(cellF / 6.0);
             shaded *= 1.0 - frac((bid.x + bid.y) * 0.5) * 0.06;

@@ -147,7 +147,7 @@ fn fsMain(i : CompOut) -> @location(0) vec4f {
     }
 
     if (palIdx == 4 && a.a >= 0.88) {
-      // 鉄の大地。市松 + 斜めの筋 + ヘアライン光沢
+      // 灰のブロック。市松 + 斜めの筋 + ヘアライン光沢
       let bid = floor(cellF / 6.0);
       shaded = shaded * (1.0 - fract((bid.x + bid.y) * 0.5) * 0.06);
       if (fract((cellF.x + cellF.y) * 0.14) < 0.06) { shaded = shaded * 0.88; }

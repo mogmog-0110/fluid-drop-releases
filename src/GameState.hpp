@@ -47,7 +47,7 @@ struct GameState
 	// ── ボード占有 ──
 	std::vector<std::uint8_t> frozenOcc =
 		std::vector<std::uint8_t>(static_cast<std::size_t>(kGridX) * kGridY, 0);
-	// 再結晶の大地（テレイン）。地形セルはそのままでは消えない
+	// 再結晶で固まったブロック（テレイン）。そのままでは消えない
 	std::vector<std::uint8_t> terrainOcc =
 		std::vector<std::uint8_t>(static_cast<std::size_t>(kGridX) * kGridY, 0);
 	int lastCount = 0;         // 直近の有効粒子数（readback 結果）

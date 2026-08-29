@@ -466,6 +466,7 @@ void SimGpuWeb::pollReadbacks()
 				std::memcpy(m_partCpu, p, static_cast<std::size_t>(partBytes));
 				// 有効長より先は前フレームの内容が残る。enabled=0 で埋めて走査から外す
 				const std::size_t valid = static_cast<std::size_t>(partBytes / sizeof(CpuParticle));
+				m_partValid = static_cast<int>(valid);
 				if (valid < kMaxParticles)
 				{
 					std::memset(m_partCpu + valid, 0,

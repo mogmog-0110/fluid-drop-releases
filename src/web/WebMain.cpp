@@ -199,7 +199,11 @@ void frame()
 	}
 	g_gs.avgYaruki = static_cast<int>(g_gs.worldYaruki * 100.0f);
 
-	if ((g_gs.totalFrames % 6) == 0) { runHudScript(hudScript(g_gs).c_str()); }
+	// 初回だけは 6 フレーム待たずに送る。待つと best などが空のまま数フレーム出る
+	if ((g_gs.totalFrames % 6) == 0 || g_gs.totalFrames == 1)
+	{
+		runHudScript(hudScript(g_gs).c_str());
+	}
 	const std::string t = titleText(g_gs);
 	if (t != g_shownTitle) { g_shownTitle = t; setTitle(t.c_str()); }
 

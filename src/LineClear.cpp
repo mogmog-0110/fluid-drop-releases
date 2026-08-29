@@ -148,7 +148,10 @@ std::uint32_t emitCrystalParticles(GameState& gs, const ClearIo& io, const Occup
 					const std::size_t ci =
 						static_cast<std::size_t>(cy2) * kGridX
 						+ static_cast<std::size_t>(cx2);
-					for (int s = 0; s < 4 && w < kMaxParticles; ++s)
+					// 予算が尽きたら占有も立てない。粒子を伴わない占有は、
+					// 何も描かれていない場所に当たり判定だけ残す
+					if (w + 4 > kMaxParticles) { continue; }
+					for (int s = 0; s < 4; ++s)
 					{
 						CpuParticle p = {};
 						p.px = cx2 + 0.25f + (s % 2) * 0.5f;

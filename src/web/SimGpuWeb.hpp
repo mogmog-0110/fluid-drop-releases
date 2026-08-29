@@ -107,7 +107,10 @@ private:
 	wgpu::BindGroup m_bg[KernelCount];
 
 	// 読み戻し: staging を 3 枚で回す。map 中の枚を書き潰さないため
-	struct Readback { wgpu::Buffer buf; bool inFlight = false; bool ready = false; };
+	// partCount: その枠へ実際にコピーした粒子数。map の長さをこれで決める。
+	// 別フレームの数で読むと、末尾に前の内容が残って「粒子が無いのに占有」になる
+	struct Readback { wgpu::Buffer buf; bool inFlight = false; bool ready = false;
+	                  std::uint32_t partCount = 0; };
 	Readback m_countRb[3], m_gridRb[3], m_partRb[3];
 	int m_rbSlot = 0;
 

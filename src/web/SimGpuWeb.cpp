@@ -416,10 +416,11 @@ void SimGpuWeb::recordReadbacks(int lastCount)
 	if (cr.inFlight) { return; } // まだ前回の map が終わっていない枠。今回は諦める
 	m_enc.CopyBufferToBuffer(m_particleCountBuf, 0, cr.buf, 0, 16);
 	m_enc.CopyBufferToBuffer(m_grids[m_gridRingIdx], 0, gr.buf, 0, kGridBytes);
-	if (lastCount > 0)
+	pr.partCount = static_cast<std::uint32_t>(lastCount > 0 ? lastCount : 0);
+	if (pr.partCount > 0)
 	{
 		m_enc.CopyBufferToBuffer(m_particleBuf, 0, pr.buf, 0,
-		                         static_cast<std::uint64_t>(lastCount) * sizeof(CpuParticle));
+		                         static_cast<std::uint64_t>(pr.partCount) * sizeof(CpuParticle));
 	}
 }
 
@@ -454,14 +455,22 @@ void SimGpuWeb::pollReadbacks()
 			}
 			gr.inFlight = false;
 		});
+	// この枠へ書いた分だけを読む。m_particleCount は別フレームの数なので使わない
 	const std::uint64_t partBytes =
-		static_cast<std::uint64_t>(m_particleCount > 0 ? m_particleCount : 1) * sizeof(CpuParticle);
+		static_cast<std::uint64_t>(pr.partCount > 0 ? pr.partCount : 1) * sizeof(CpuParticle);
 	pr.buf.MapAsync(wgpu::MapMode::Read, 0, partBytes, wgpu::CallbackMode::AllowSpontaneous,
 		[this, &pr, partBytes](wgpu::MapAsyncStatus st, wgpu::StringView) {
 			if (st == wgpu::MapAsyncStatus::Success)
 			{
 				const void* p = pr.buf.GetConstMappedRange(0, partBytes);
 				std::memcpy(m_partCpu, p, static_cast<std::size_t>(partBytes));
+				// 有効長より先は前フレームの内容が残る。enabled=0 で埋めて走査から外す
+				const std::size_t valid = static_cast<std::size_t>(partBytes / sizeof(CpuParticle));
+				if (valid < kMaxParticles)
+				{
+					std::memset(m_partCpu + valid, 0,
+					            (kMaxParticles - valid) * sizeof(CpuParticle));
+				}
 				m_partReady = true;
 				pr.buf.Unmap();
 			}

@@ -237,12 +237,6 @@
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-6deg); }
                    50% { transform: translateY(-6px) rotate(6deg); } }
 
-  /* マスコット + 吹き出し: プレミアム抑制、非表示 */
-  #mascot { display: none !important; }
-  #bubble { display: none !important; }
-  /* class 付け替えは JS が行うが display は CSS で上書き */
-  .m-happy, .m-worry, .m-melt, .m-dizzy { background-position: 0% 0%; }
-
   /* 操作ガイド: キーキャップ風 + パッドバッジの表組み（WAVE の直下に置く） */
   /* 操作ガイド: ダークカード */
   #helpBox {
@@ -535,7 +529,7 @@
   /* タイトル・オプション・リザルトの面 */
   /* 全画面を覆う層（タイトル・確認・操作説明・ポーズ・リザルト） */
   #title, #ask, #ctrl { background: #f4f4f2; }
-  #titleBox, #askBox, #ctrlBox, #optBox, #resultBox, #pauseBox, #bubble {
+  #titleBox, #askBox, #ctrlBox, #optBox, #resultBox, #pauseBox {
     background: transparent; color: #1b1b20;
   }
   #askBox, #ctrlBox, #optBox, #resultBox, #pauseBox {

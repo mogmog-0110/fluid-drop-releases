@@ -91,6 +91,10 @@ def main():
                 send("Input.dispatchKeyEvent", type="keyUp", windowsVirtualKeyCode=code,
                      nativeVirtualKeyCode=code, code=dom, key=dom)
                 time.sleep(float(pause))
+            elif step.startswith("scroll:"):
+                y, pause = step[7:].split(",")
+                send("Runtime.evaluate", expression=f"scrollTo(0,{float(y)})")
+                time.sleep(float(pause))
             else:
                 x, y, pause = step.split(",")
                 for kind in ("mousePressed", "mouseReleased"):

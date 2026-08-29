@@ -37,7 +37,6 @@ function renderMino(el, type, px) {
 const $ = id => document.getElementById(id);
 let last = { next: -2, next2: -2, hold: -2, score: 0, pad: "?", lv: 0,
              tspin: 0, gstate: "" };
-let cheerTicks = 0; // 得点直後にマスコットが喜ぶ残りティック（10Hz）
 
 // 接続パッドの機種でボタングリフを出し分ける（PromptFont のコードポイント）
 const PAD_SETS = {
@@ -128,7 +127,7 @@ window.hud = {
     // 操作ガイドは本編プレイ中だけ左下に出す
     $("helpBox").style.display = (s.gstate === "play") ? "" : "none";
     $("score").textContent = s.score.toLocaleString();
-    if (s.score > last.score) { scorePop(s.score - last.score); cheerTicks = 20; }
+    if (s.score > last.score) { scorePop(s.score - last.score); }
     last.score = s.score;
     $("hudbest").textContent = (s.best || 0).toLocaleString();
     $("lines").textContent = s.lines;
@@ -268,64 +267,5 @@ window.hud = {
       $("tut").style.display = "none";
       if (last.tutHiId) { const p = $(last.tutHiId); if (p) { p.classList.remove("tut-hi"); } last.tutHiId = null; }
     }
-    // マスコット: 場面 + 盤面の高さ（stack: 危険ライン比 %）でセリフを選ぶ
-    const pick2 = arr => arr[Math.floor(s.time / 8) % 2];
-    let face = "m-happy";
-    let line = "";
-    const st = s.stack || 0;
-    if (s.phase === "frozen") {
-      face = "m-happy";
-      line = st < 35 ? pick2(["積んでいこう", "いまはカチカチ！"])
-           : st < 70 ? pick2(["いいかんじ！", "ていねいに いこ〜"])
-                     : pick2(["たかい たかい…！", "そろそろ けして〜！"]);
-    } else if (s.phase === "jhard") {
-      face = st < 70 ? "m-happy" : "m-worry";
-      line = st < 35 ? pick2(["ぷるにぷるに♪", "いまのうちに そろえよ〜"])
-           : st < 70 ? pick2(["ぷるぷる…", "ゼリーでも つめるよ！"])
-                     : pick2(["くずれそう…！", "しんちょうに…！"]);
-    } else if (s.phase === "jsoft") {
-      face = "m-melt";
-      line = st < 50 ? pick2(["とけてきたよ〜", "やわやわ〜"])
-                     : pick2(["ふんばって〜！", "かたむいてる〜！"]);
-    } else {
-      face = "m-melt";
-      line = st < 50 ? pick2(["まざる まざる〜", "おそうじタイム！"])
-                     : pick2(["ひえぇ〜！", "ぜんぶ とけちゃう〜"]);
-    }
-    if (s.gstate === "title") {
-      face = "m-happy";
-      line = "あそぼ！";
-    } else if (s.gstate === "ask") {
-      face = "m-happy";
-      line = "遊び方 みる？";
-    } else if (s.gstate === "ctrl") {
-      face = "m-happy";
-      line = "ボタン おぼえてね♪";
-    } else if (s.gstate === "tut") {
-      face = "m-happy";
-      line = "みててね！";
-    } else if (s.gstate === "pause") {
-      face = "m-happy";
-      line = "ちょっと きゅうけい♪";
-    } else if (s.gstate === "result") {
-      face = s.newrec ? "m-happy" : "m-dizzy";
-      line = s.newrec ? "うおーー！しんきろく！！" : "おつかれさま！";
-    } else if (cheerTicks > 0) {
-      cheerTicks--;
-      face = "m-happy";
-      line = "ナイス〜！♪";
-    } else if (s.danger) {
-      face = "m-worry";
-      line = "つみすぎ〜！あぶない！";
-    } else if (evSec <= 5) {
-      line = evName.replace("まで", "") + "…！";
-    }
-    // マスコットは本編/チュートリアル/リザルトのみ。カード系画面では出さない
-    // （中央カードと吹き出しが重なるのを防ぐ）
-    const showMascot = s.gstate === "play" || s.gstate === "tut" || s.gstate === "result";
-    $("mascot").style.display = showMascot ? "" : "none";
-    $("bubble").style.display = showMascot ? "" : "none";
-    $("mascot").className = face;
-    $("bubble").textContent = line;
   }
 };

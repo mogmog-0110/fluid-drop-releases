@@ -72,14 +72,13 @@ std::string hudScript(const GameState& gs)
 	int tutSeg = 0;
 	if (gs.gstate == GState::Tutorial)
 	{
-		tutSeg = (gs.tutFrames < 300)  ? 0  // イントロ
-		       : (gs.tutFrames < 900)  ? 1  // カチカチ＝普通のテトリス
-		       : (gs.tutFrames < 1500) ? 2  // 硬ゼリー
-		       : (gs.tutFrames < 2040) ? 3  // 柔ゼリー
-		       : (gs.tutFrames < 2580) ? 4  // 液体
-		       : (gs.tutFrames < 3180) ? 5  // ひえて鉄になる
-		       : (gs.tutFrames < 4200) ? 6  // 鉄の上でテトリス（下の鉄も崩れる）
-		       : 7;                       // しめ（波を読んで連鎖をねらう）
+		tutSeg = (gs.tutFrames < 180)  ? 0  // イントロ
+		       : (gs.tutFrames < 720)  ? 1  // カチカチ＝普通のテトリス
+		       : (gs.tutFrames < 1320) ? 2  // ゼリー（硬・柔をまとめて 1 枚）
+		       : (gs.tutFrames < 1800) ? 3  // 液体
+		       : (gs.tutFrames < 2280) ? 4  // ひえて大地になる
+		       : (gs.tutFrames < 2820) ? 5  // 大地の上でテトリス（下の大地も崩れる）
+		       : 6;                       // しめ（波を読んで連鎖をねらう）
 	}
 	// パッド表記: XInput が見えるなら Xbox 系（XInput は MS 系しか拾わない）、
 	// SDL のみなら PS 系（DS4/DS5）とみなす

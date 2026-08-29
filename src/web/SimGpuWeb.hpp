@@ -98,6 +98,7 @@ private:
 	wgpu::Buffer m_simDispatchBuf, m_renderArgsBuf, m_shapesBuf;
 	wgpu::Buffer m_clearMaskBuf, m_cbBuf, m_zeroBuf;
 	wgpu::Buffer m_blankDispatchBuf, m_initCountBuf;
+	wgpu::Buffer m_partStage, m_pieceStage, m_countStageA, m_countStageB;
 
 	wgpu::BindGroupLayout m_bgl[KernelCount];
 	wgpu::ComputePipeline m_pso[KernelCount];

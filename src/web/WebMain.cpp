@@ -116,6 +116,10 @@ EM_JS(int, readProtoFlag, (float* fill, float* soft), {
 	HEAPF32[soft >> 2] = parseFloat(q.get('soft') || '0.30');
 	return 1;
 });
+// AI に自動で打たせる。デスクトップ版の --demo と同じで、動作確認と収録に使う
+EM_JS(int, readDemoFlag, (), {
+	return new URLSearchParams(location.search).has('demo') ? 1 : 0;
+});
 EM_JS(void, setTitle, (const char* t), { document.title = UTF8ToString(t); });
 
 void buildSnapshot(mitiru::module::InputSnapshot& snap)
@@ -228,6 +232,7 @@ void start()
 	g_cfg.optPath = "fluidtetris_opt.txt";
 	g_gs.bestScore = loadBestScore(g_cfg.bestPath);
 	g_gs.protoMode = readProtoFlag(&g_gs.protoFill, &g_gs.protoSoft) != 0;
+	g_cfg.demo = readDemoFlag() != 0;
 	loadOptions(g_cfg.optPath, g_gs.optBgm, g_gs.optSe, g_gs.optShake, g_gs.aiDifficulty);
 	g_bgmVol.store(g_gs.optBgm);
 	g_seVol.store(g_gs.optSe);

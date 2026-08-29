@@ -121,6 +121,14 @@ void SimGpuWeb::createBuffers()
 	// なくコマンドのコピーで渡す（下の注記を参照）
 	m_blankDispatchBuf = makeBuffer(16, BU::CopySrc | BU::CopyDst);
 	m_initCountBuf = makeBuffer(16, BU::CopySrc | BU::CopyDst);
+	// フレーム途中の書き戻し用の中継。ピース追加とコンパクションは同じフレームに
+	// 両方来るので、種を共有すると後の WriteBuffer が先の内容を潰す。別々に持つ
+	m_partStage = makeBuffer(sizeof(CpuParticle) * kMaxParticles,
+	                         BU::CopySrc | BU::CopyDst);
+	m_pieceStage = makeBuffer(sizeof(CpuParticle) * kPieceMaxParticles,
+	                          BU::CopySrc | BU::CopyDst);
+	m_countStageA = makeBuffer(16, BU::CopySrc | BU::CopyDst);
+	m_countStageB = makeBuffer(16, BU::CopySrc | BU::CopyDst);
 
 	for (int i = 0; i < 3; ++i)
 	{
@@ -285,9 +293,15 @@ void SimGpuWeb::recordResetCore()
 void SimGpuWeb::recordPieceAppend(int lastCount, std::uint32_t pendingSpawn)
 {
 	endCompute();
-	m_queue.WriteBuffer(m_particleBuf, static_cast<std::uint64_t>(lastCount) * sizeof(CpuParticle),
-	                    m_pieceCpu, static_cast<std::size_t>(pendingSpawn) * sizeof(CpuParticle));
-	m_queue.WriteBuffer(m_particleCountBuf, 0, m_countCpu, 4);
+	// queue の書き込みはコマンドの列に入らず、submit 時にコマンドバッファより
+	// 先へ回る。粒子バッファへ直接書くと、同じフレームの消去カーネルや
+	// コンパクションとの前後が入れ替わる。中継へ書いてコピーで渡す
+	const std::size_t bytes = static_cast<std::size_t>(pendingSpawn) * sizeof(CpuParticle);
+	m_queue.WriteBuffer(m_pieceStage, 0, m_pieceCpu, bytes);
+	m_queue.WriteBuffer(m_countStageA, 0, m_countCpu, 4);
+	m_enc.CopyBufferToBuffer(m_pieceStage, 0, m_particleBuf,
+	                         static_cast<std::uint64_t>(lastCount) * sizeof(CpuParticle), bytes);
+	m_enc.CopyBufferToBuffer(m_countStageA, 0, m_particleCountBuf, 0, 4);
 }
 
 void SimGpuWeb::recordClearKernel()
@@ -313,11 +327,15 @@ void SimGpuWeb::recordTransformKernel()
 void SimGpuWeb::recordCompaction(std::uint32_t compactCount)
 {
 	endCompute();
-	m_queue.WriteBuffer(m_particleBuf, 0, m_part,
-	                    static_cast<std::size_t>(compactCount) * sizeof(CpuParticle));
-	m_queue.WriteBuffer(m_particleCountBuf, 0, m_countCpu, 4);
-	const std::uint32_t zero = 0;
-	m_queue.WriteBuffer(m_freeIndicesBuf, 0, &zero, 4);
+	// 消去カーネルが粒子を無効化した「あと」に詰め直す順序でなければならない。
+	// queue の書き込みではコマンドバッファ全体より前へ回ってしまい、
+	// 詰め直したあとの並びへ古いマスクで消去がかかる（残骸と当たり判定のずれ）
+	const std::size_t bytes = static_cast<std::size_t>(compactCount) * sizeof(CpuParticle);
+	m_queue.WriteBuffer(m_partStage, 0, m_part, bytes);
+	m_queue.WriteBuffer(m_countStageB, 0, m_countCpu, 4);
+	m_enc.CopyBufferToBuffer(m_partStage, 0, m_particleBuf, 0, bytes);
+	m_enc.CopyBufferToBuffer(m_countStageB, 0, m_particleCountBuf, 0, 4);
+	m_enc.CopyBufferToBuffer(m_zeroBuf, 0, m_freeIndicesBuf, 0, 4);
 }
 
 void SimGpuWeb::recordSim(bool simFrozen)

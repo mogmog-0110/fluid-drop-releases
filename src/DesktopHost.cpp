@@ -101,8 +101,10 @@ void DesktopHost::loadPersistedState(const std::string& dir)
 	m_gs.protoMode = m_opt.proto;
 	m_gs.protoFill = m_opt.protoFill;
 	m_gs.protoSoft = m_opt.protoSoft;
-	// リプレイと録画はゲームプレイの検証用なので、タイトルを飛ばして本編から
-	m_gs.gstate = (m_opt.replayMode() || m_opt.recording()) ? GState::Playing : GState::Title;
+	// リプレイと録画はゲームプレイの検証用なので、タイトルを飛ばして本編から。
+	// ただし --tutorial は Title から入らないと injectStartFlags が効かない
+	m_gs.gstate = ((m_opt.replayMode() || m_opt.recording()) && !m_opt.start.tutorial)
+		? GState::Playing : GState::Title;
 	rollNext(m_gs);
 	spawnPiece(m_gs);
 	m_cfg = StepConfig{m_opt.start, m_opt.demo, m_opt.replayMode(), bestPath, optPath};
